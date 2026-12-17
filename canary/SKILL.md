@@ -1,15 +1,15 @@
 ---
 name: canary
-description: "Writing evaluation routine for manuscripts. Runs a ProWritingAid-style report (Mode 1), grammar/spelling correction (Mode 2), or full user-configured auto-fix (Mode 3). Interview-once design: collects genre, mode, and preprocessing rules on first run and saves them to pwa_config.json alongside the manuscript for reuse on all subsequent runs. Use this skill whenever the user wants to evaluate, score, or improve a manuscript, chapter, or written document - especially when they say \"run canary\", \"run PWA\", \"evaluate my chapter\", \"score this\", \"fix my grammar\", \"check my writing\", or \"proofread this.\""
+description: "Writing evaluation routine for manuscripts. Runs a quick metrics-only check (Mode 0), a ProWritingAid-style report (Mode 1), grammar/spelling correction (Mode 2), or full user-configured auto-fix (Mode 3). Interview-once design: collects genre, mode, and preprocessing rules on first run and saves them to pwa_config.json alongside the manuscript for reuse on all subsequent runs. Use this skill whenever the user wants to evaluate, score, or improve a manuscript, chapter, or written document - especially when they say \"run canary\", \"run PWA\", \"evaluate my chapter\", \"score this\", \"fix my grammar\", \"check my writing\", or \"proofread this.\""
 ---
 
 # Canary
 
 **Skill name:** canary
 **Routine version:** v1.25.1
-**Skill version:** v1.3 (generic authoring + standards builder)
+**Skill version:** v1.4 (Mode 0 Lite wired in, italics-aware sentence count)
 
-Entry point for the Canary writing-evaluation routine. Runs an interview once per manuscript, saves answers to a config file alongside the manuscript, and reuses that file on all subsequent runs. Dispatches to Mode 1, 2, or 3 based on the saved or newly collected mode selection.
+Entry point for the Canary writing-evaluation routine. Runs an interview once per manuscript, saves answers to a config file alongside the manuscript, and reuses that file on all subsequent runs. Dispatches to Mode 0, 1, 2, or 3 based on the saved or newly collected mode selection.
 
 ---
 
@@ -146,13 +146,14 @@ If `pwa_config.json` exists and already has a `mode` field (and the user picked 
 
 Use AskUserQuestion with two options: keep current / change.
 
-If no saved mode or user wants to change, use AskUserQuestion with three options:
+If no saved mode or user wants to change, use AskUserQuestion with these four options:
 
-1. **Report only** - Score the document, no changes.
-2. **Grammar and spelling fix** - Fix typos and grammar errors in a copy; leave everything else alone.
-3. **User configuration + auto-fix** - Run the report, show deviations, configure preferences, apply all safe fixes.
+- **Report only** (Mode 1) - Score the document, no changes. Recommend this one if the user is unsure.
+- **Lite** (Mode 0) - Tokenizer metrics only, shown in chat. No subagents, no report file. Fastest.
+- **Grammar and spelling fix** (Mode 2) - Fix typos and grammar errors in a copy; leave everything else alone.
+- **User configuration + auto-fix** (Mode 3) - Run the report, show deviations, configure preferences, apply all safe fixes.
 
-Record the selection as `{{MODE}}` (1, 2, or 3).
+Record the selection as `{{MODE}}` (0, 1, 2, or 3), using the mode number, not the option's position in the list.
 
 ---
 
@@ -216,6 +217,7 @@ Dispatch to the appropriate mode prompt, passing:
 - The active config path: `{{DOC_FOLDER}}\pwa_config.json`
 
 Mode dispatch:
+- Mode 0 -> Load and execute `{SKILL_BASE}\references\mode_0_lite.md`
 - Mode 1 -> Load and execute `{SKILL_BASE}\references\mode_1_report_only.md`
 - Mode 2 -> Load and execute `{SKILL_BASE}\references\mode_2_grammar_spelling_fix.md`
 - Mode 3 -> Load and execute `{SKILL_BASE}\references\mode_3_user_config_autofix.md`
@@ -226,6 +228,7 @@ Mode dispatch:
 
 After the mode prompt completes, return links to all produced files and a one-line verdict. Do not restate the full content of any file in chat.
 
+For Mode 0: the metric table goes in chat; link to the tokenizer JSON and the stripped prose file.
 For Mode 1: link to the report file (.md, and .pdf if the user requested it).
 For Mode 2: link to the report, the fixed copy, and the change log.
 For Mode 3: link to the report, the fixed copy, the change log, and the updated config.
@@ -239,7 +242,7 @@ For Mode 3: link to the report, the fixed copy, the change log, and the updated 
 | Field | Type | Purpose |
 |---|---|---|
 | `genre` | string | Genre label from the 12 options or custom blend description. Read at Step 2 to offer reuse. |
-| `mode` | integer | 1, 2, or 3. Read at Step 2 to offer reuse. |
+| `mode` | integer | 0, 1, 2, or 3. Read at Step 2 to offer reuse. |
 | `header_strip_patterns` | array | Preprocessing rules for headers and structural lines. See `_standards.md` for schema. |
 | `paired_delimiters` | array | Mode A/B/C paired-delimiter rules. See `_standards.md` for schema. |
 | `acronym_emphasis_exclusions` | array | Tokens excluded from the Acronym Consistency detector. |
@@ -262,6 +265,8 @@ Do not write any other fields to `pwa_config.json`. The strip engine and tokeniz
 
 ## Version history
 
+- **v1.4 (2026-12-17)** - Tokenizer v1.24.1: sentences set in Markdown italics or bold now count as their own sentences; before, they merged into their neighbors and skewed sentence count, length, and variety. Mode 0 (Lite) is now offered in the mode question and dispatched from Step 5, and its tokenizer command uses the real `--stripped` and `--title` options. The Mode 1 genre sanity check now uses the N1-N5 non-fiction codes from `_standards.md`. README and QUICKSTART brought in line.
+- **v1.3 (2026-05-11)** - Generic authoring release. Removed project-specific content, added the standards builder and two-layer standards loading, added the `character_names` config field, and read `hallucination_markers` from the active config.
 - **v1.2 (2026-04-23)** - First-live-run hardening. Bumped routine version to v1.25.1 for the schema-shape mechanical-normalization escape hatch in `mode_1_report_only.md` Step 1c (also applies to Steps 2a, 3b, 3c when second-attempt failures are pure schema-shape with valid content). Bumped `grammar_spelling.md` to v1.4 (paragraph-definition hardening with worked example). Bumped `character_dialogue.md` to v1.2 (modes-shape WRONG/RIGHT callout). Bumped `summary_beat_sheet.md` to v1.2 (word-count procedure + structural_observations array constraint). These four edits address the concrete failure modes observed in the first live run: paragraph=line-number drift, modes-as-array drift, chapter_word_count off by ~16%, and structural_observations as single string.
 - **v1.1 (2026-04-23)** - Portable skill release. All hardcoded author-specific paths replaced with `{SKILL_BASE}` (skill base directory) and `{{DOC_FOLDER}}` (manuscript folder). Output paths moved to `{{DOC_FOLDER}}\`. Default config seed changed from hardcoded path to `{SKILL_BASE}\references\pwa_config.json`. Mode dispatch paths updated to `{SKILL_BASE}\references\`. Bundled: `_standards.md`, three mode prompts, five subagent prompts, default `pwa_config.json`, `strip_engine.py`, `tokenizer.py`, full `router/` package.
 - **v1.0 (2026-04-23)** - Initial portable skill release. Replaced `00_run.md` as the canonical entry point for PWA Mode 1/2/3 dispatch. Interview-once / config-reuse pattern saves genre, mode, and preprocessing rules to `pwa_config.json` next to the manuscript. POV character collected only when the active config requires it.

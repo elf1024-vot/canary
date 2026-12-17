@@ -188,7 +188,7 @@ python3 -B "{SKILL_BASE}\scripts\tokenizer.py" \
 
 If a per-manuscript `pwa_config.json` exists, also pass `--config "<per-manuscript pwa_config.json path>"`. The script writes `{{DOC_FOLDER}}\[Title] - tokenizer [YYYY-MM-DD].json`. Fold the JSON output into the report. The tokenizer handles every mechanical metric and emits a `genre_hint` block consumed by Step 3a.1.
 
-**Step 3a.1: Genre sanity check.** Read `genre_hint` from the tokenizer JSON output. Bucket membership: Fiction = [F1, F2, F3, F4, F5]; NonFiction = [NF1]; Academic = [NF2]. If the selected genre code (from Step 1a) is NOT in the bucket named by `genre_hint.detected_bucket`, a bucket mismatch exists.
+**Step 3a.1: Genre sanity check.** Read `genre_hint` from the tokenizer JSON output. Bucket membership: Fiction = [F1, F2, F3, F4, F5]; NonFiction = [N1, N2, N3, N5]; Academic = [N4]. If the selected genre code (from Step 1a) is NOT in the bucket named by `genre_hint.detected_bucket`, a bucket mismatch exists.
 
 Branch on `genre_hint.confidence`:
 

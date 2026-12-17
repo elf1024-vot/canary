@@ -1,4 +1,4 @@
-"""PWA / Canary v1.24 config-aware tokenizer.
+"""PWA / Canary v1.24.1 config-aware tokenizer.
 
 Reads stripped prose (output of strip_engine.py) and a merged pwa_config.json,
 emits one JSON blob with per-metric counts and flagged_items arrays. Honors the
@@ -153,7 +153,13 @@ ACRONYM_EXCLUDE_TOKENS = {"I", "OK"}
 
 # Sentence splitter: simple but conservative — splits on . ! ? followed by
 # whitespace + uppercase letter, treating quotes and parentheses gently.
-SENTENCE_SPLIT = re.compile(r"(?<=[.!?\u201d\"\'])\s+(?=[A-Z\"\u201c\(])")
+# Markdown emphasis may close a sentence ("*He ran.* She...") or open the next
+# one ("...left. *He ran.*"), so up to three * or _ are allowed on each side of
+# the gap. Without that, an italic sentence merges into its neighbors and skews
+# sentence count, length, and variety (fixed in skill v1.4).
+SENTENCE_SPLIT = re.compile(
+    r"(?<=[.!?\u201d\"\'])[*_]{0,3}\s+(?=[*_]{0,3}[A-Z\"\u201c\(])"
+)
 
 # Quoted dialogue detector (curly + straight double quotes).
 QUOTED_DIALOGUE = re.compile(
@@ -916,7 +922,7 @@ def tokenize_chapter(stripped_path: str, config: dict[str, Any]) -> dict[str, An
 
     out = {
         "schema_version": "1.0",
-        "engine_version": "v1.24",
+        "engine_version": "v1.24.1",
         "stripped_file": stripped_path,
         "basics": basics,
         "very_long_sentences": very_long,
@@ -944,7 +950,7 @@ def tokenize_chapter(stripped_path: str, config: dict[str, Any]) -> dict[str, An
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="PWA / Canary v1.24 tokenizer.")
+    p = argparse.ArgumentParser(description="PWA / Canary v1.24.1 tokenizer.")
     p.add_argument("--stripped", required=True, help="Path to stripped prose file.")
     p.add_argument("--title", required=True, help="Output filename stem.")
     p.add_argument("--config", default=None, help="Per-manuscript pwa_config.json.")

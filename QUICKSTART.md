@@ -9,7 +9,7 @@ Canary is a writing evaluation skill. You give it a document; it gives you a sco
 **Before your first run, have two things ready:**
 
 1. **Your document** — any prose file (.txt, .md, .docx, .pdf). Fiction, nonfiction, or academic.
-2. **A genre selection** — Canary grades against genre-appropriate thresholds. Options: F1 Literary, F2 Thriller, F3 Romance, F4 SFF, F5 Horror, NF1 Narrative Nonfiction, NF2 Academic/Technical, or Custom (you describe the blend).
+2. **A genre selection** — Canary grades against genre-appropriate thresholds. Options: F1 Literary, F2 Thriller, F3 Romance, F4 SFF, F5 Horror, N1 Journalism, N2 Memoir, N3 Business/Self-help, N4 Academic, N5 Popular Science, Universal, or Custom (you describe the blend).
 
 Canary ships with a built-in standards reference (`canary/references/_standards.md`) covering all thresholds, genre profiles, and evaluation criteria. You do not need to supply a standards file to get started. If you want to define project-specific rules — banned phrases, threshold adjustments, required elements, voice fingerprints — Canary includes a **standards builder** that walks you through a 5-15 minute interview and writes a `standards.md` to your project folder. On first run, Canary will offer to run the builder automatically. You can also trigger it any time by saying "run the standards builder."
 
@@ -32,12 +32,16 @@ Start with Mode 1 if you are not sure.
 
 1. Place your document in a folder.
 2. Run Canary and specify the document path and genre.
-4. On first run, Canary will ask you three quick questions about what to skip when scoring (headings, markers, etc.) and write a `pwa_config.json` config file to your document folder.
-5. The config is reused on every future run. You will see a one-line summary and can update it if your manuscript format changes.
+3. On first run, Canary will ask you three quick questions about what to skip when scoring (headings, markers, etc.) and write a `pwa_config.json` config file to your document folder.
+4. The config is reused on every future run. You will see a one-line summary and can update it if your manuscript format changes.
 
 ---
 
 ## What You Get
+
+**Mode 0 produces:**
+- A metric table in chat
+- A tokenizer JSON and a stripped prose file (same names as Mode 1)
 
 **Mode 1 produces:**
 - A PWA report file: `[Title] - PWA Review [YYYY-MM-DD].md`
@@ -76,8 +80,11 @@ Two config files live in your document folder after first run:
 | F3 | Romance |
 | F4 | Science Fiction / Fantasy |
 | F5 | Horror / Gothic |
-| NF1 | Narrative Nonfiction / Memoir |
-| NF2 | Academic / Technical |
+| N1 | Journalism / Reportage |
+| N2 | Memoir / Personal Essay |
+| N3 | Business / Self-help |
+| N4 | Academic / Scholarly |
+| N5 | Popular Science / Narrative Non-fiction |
 | U | Universal (genre-neutral defaults) |
 | C | Custom (you describe the blend) |
 

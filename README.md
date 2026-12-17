@@ -2,7 +2,7 @@
 
 A writing-evaluation skill for [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) and Cowork. Canary runs a ProWritingAid-style report over fiction or non-fiction manuscripts, grading them against genre-specific thresholds and producing a scored report with flagged-issue tables for every craft category.
 
-**Current version:** Skill v1.2 (routine v1.25.1)
+**Current version:** Skill v1.4 (routine v1.25.1)
 
 ## What Canary does
 
@@ -16,13 +16,18 @@ Given a manuscript file (`.txt`, `.md`, `.docx`, `.html`), Canary:
 
 Canary never modifies the source file. All outputs land in the manuscript's folder with the date in the filename.
 
-## Three modes
+## Four modes
 
+- **Mode 0 - Lite.** Tokenizer metrics only, shown in chat. No subagents, no report file. For quick mid-draft checks.
 - **Mode 1 - Report only.** Score the document. No changes to any file.
 - **Mode 2 - Grammar + spelling fix.** Apply safe-tier grammar and spelling fixes to a clearly-named copy. Report alongside.
 - **Mode 3 - Full config + auto-fix.** Run the report, surface deviations, apply configured safe + prompt-tier fixes to a copy.
 
-All three modes produce the same scored report. Mode 2 and Mode 3 additionally produce a fixed copy and a change log.
+Modes 1, 2, and 3 produce the same scored report. Mode 2 and Mode 3 additionally produce a fixed copy and a change log.
+
+## Project standards
+
+Canary works out of the box with its bundled standards. To add your own rules (banned phrases, threshold changes, required elements, voice rules), say "run the standards builder." It interviews you for 5 to 15 minutes and writes a `standards.md` next to your manuscript, which overrides the bundled defaults on every run.
 
 ## Installation
 
@@ -53,7 +58,7 @@ The full specification - gates, thresholds, genre profiles, detection heuristics
 
 ## Genre profiles
 
-Eleven named profiles plus Universal plus Custom:
+Ten named profiles plus Universal plus Custom:
 
 - **Fiction:** F1 Literary/Upmarket, F2 Thriller/Suspense/Crime, F3 Romance, F4 SciFi/Fantasy, F5 Horror/Gothic.
 - **Non-fiction:** N1 Journalism/Reportage, N2 Memoir/Personal Essay, N3 Business/Self-help, N4 Academic/Scholarly, N5 Popular Science/Narrative Non-fiction.

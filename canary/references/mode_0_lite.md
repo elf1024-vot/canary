@@ -36,7 +36,8 @@ Invoke `{SKILL_BASE}\scripts\tokenizer.py`:
 
 ```
 python "{SKILL_BASE}\scripts\tokenizer.py" \
-  --input "{{DOC_FOLDER}}\[Title] - stripped [YYYY-MM-DD].txt" \
+  --stripped "{{DOC_FOLDER}}\[Title] - stripped [YYYY-MM-DD].txt" \
+  --title "[Title]" \
   --config "{{DOC_FOLDER}}\pwa_config.json" \
   --out-dir "{{DOC_FOLDER}}"
 ```
